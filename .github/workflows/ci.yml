@@ -1,0 +1,47 @@
+name: CI Build & Compose Check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate Compose files
+        run: |
+          cp .env.example .env
+          docker compose config -q
+          docker compose --env-file part-1/.env.example -f part-1/docker-compose.yml config -q
+
+      - name: Build application images
+        run: |
+          docker build --check ./part-1/app
+          docker build -t telemetry-app:w1 ./part-1/app
+          docker build -t festival-api:ci ./app
+
+      - name: Verify telemetry and energy service
+        working-directory: part-1
+        run: |
+          cp .env.example .env
+          docker compose up -d --build
+          checker=$(docker compose ps -aq sensor-checker)
+          test "$(docker wait "$checker")" = 0
+          docker compose logs sensor-checker
+          curl --fail --silent 'http://127.0.0.1:8081/energy?power_w=1000&hours=2'
+
+      - name: Verify festival stack
+        run: |
+          docker compose up -d --build
+          python3 scripts/verify.py
+
+      - name: Show container status
+        if: failure()
+        run: docker compose ps -a

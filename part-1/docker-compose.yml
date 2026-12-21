@@ -24,6 +24,7 @@ services:
 
   sensor-checker:
     image: telemetry-app:w1
+    pull_policy: never
     depends_on:
       telemetry-api:
         condition: service_healthy
