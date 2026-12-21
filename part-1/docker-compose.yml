@@ -1,0 +1,47 @@
+name: cloud-lab-part-1
+
+services:
+  telemetry-api:
+    image: telemetry-app:w1
+    build: ./app
+    environment:
+      APP_ENV: ${APP_ENV:?Set APP_ENV}
+      SERVICE_NAME: ${SERVICE_NAME:?Set SERVICE_NAME}
+      APP_PORT: ${APP_PORT:?Set APP_PORT}
+      DAILY_LIMIT_KWH: ${DAILY_LIMIT_KWH:?Set DAILY_LIMIT_KWH}
+    ports:
+      - "127.0.0.1:${HOST_PORT:-8081}:${APP_PORT}"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.environ['APP_PORT'] + '/health', timeout=2).close()"
+      interval: 3s
+      timeout: 3s
+      retries: 10
+    networks: [smart-home-net]
+
+  sensor-checker:
+    image: telemetry-app:w1
+    depends_on:
+      telemetry-api:
+        condition: service_healthy
+    environment:
+      APP_PORT: ${APP_PORT}
+    command:
+      - python
+      - -c
+      - |
+        import os
+        from urllib.request import urlopen
+
+        base = f"http://telemetry-api:{os.environ['APP_PORT']}"
+        for path in ("/sensors", "/energy?power_w=1500&hours=3"):
+            with urlopen(base + path, timeout=5) as response:
+                print(response.read().decode().strip())
+    networks: [smart-home-net]
+
+networks:
+  smart-home-net:
+    driver: bridge
