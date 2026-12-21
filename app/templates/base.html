@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f5ee">
+    <title>{% block title %}{% endblock %} · Фестиваль</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='festival.css') }}">
+</head>
+<body>
+    <a class="skip" href="#main">К содержанию</a>
+    <header class="site-header">
+        <div class="topbar wrap">
+            <a class="brand" href="{{ url_for('home') }}"><span class="brand-mark" aria-hidden="true"></span>Фестиваль</a>
+            <nav class="tabs" aria-label="Разделы фестиваля">
+                {% for key, item in collections.items() %}
+                    <a href="{{ url_for('list_entries', collection=key) }}"{% if key == collection %} aria-current="page"{% endif %}>{{ item.name }}</a>
+                {% endfor %}
+            </nav>
+            <a class="service-link" href="{{ url_for('health') }}"{% if request.endpoint == 'health' %} aria-current="page"{% endif %}>Состояние</a>
+        </div>
+    </header>
+    <main class="wrap main" id="main">
+        {% block main %}{% endblock %}
+    </main>
+    <footer class="wrap footer">
+        <span>Фестиваль · Облачный практикум</span>
+        <span>Реплика <code>{{ instance }}</code></span>
+    </footer>
+    {% block script %}{% endblock %}
+</body>
+</html>

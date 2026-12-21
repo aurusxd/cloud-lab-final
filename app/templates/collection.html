@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}{{ page.heading }}{% endblock %}
+{% block main %}
+    <section class="hero hero--{{ collection }}" aria-labelledby="heading">
+        <div>
+            <h1 id="heading">{{ page.heading }}</h1>
+            <p>{{ page.description }}</p>
+        </div>
+        <a class="hero-action" href="#new-record"><span aria-hidden="true">+</span> {{ page.form_heading }}</a>
+    </section>
+
+    <div class="workspace">
+        <section class="panel records" aria-labelledby="records-heading" data-collection="{{ collection }}">
+            <header class="panel-header">
+                <h2 id="records-heading">{{ page.name }}</h2>
+                <span class="count" aria-label="Всего записей: {{ rows|length }}">{{ rows|length }}</span>
+            </header>
+            {% if created and rows|selectattr('id', 'equalto', created)|list %}
+                <p class="notice notice--success" role="status">Запись #{{ created }} добавлена. Статус обработки отображается в списке.</p>
+            {% endif %}
+            {% if rows %}
+                <ul class="record-list">
+                    {% for row in rows %}
+                        <li class="record" data-entry-id="{{ row.id }}">
+                            {% if row.preview %}
+                                <a class="thumb" href="{{ url_for('entry_file', collection=collection, entry_id=row.id, preview=1) }}" aria-label="Просмотреть изображение для записи {{ row.id }}">
+                                    <img src="{{ url_for('entry_file', collection=collection, entry_id=row.id, preview=1) }}" alt="" width="50" height="50" loading="lazy">
+                                </a>
+                            {% else %}
+                                <span class="thumb" aria-hidden="true"><span class="file-icon"></span></span>
+                            {% endif %}
+                            <div class="record-info">
+                                <h3>{{ row.title }}</h3>
+                                <a class="file-link" href="{{ url_for('entry_file', collection=collection, entry_id=row.id) }}" title="Скачать {{ row.filename }}">{{ row.filename }} <span aria-hidden="true">↓</span></a>
+                            </div>
+                            <div class="record-meta">
+                                <span class="status {{ 'status--ready' if row.processed else 'status--pending' }}">{{ 'Готово' if row.processed else 'В очереди' }}</span>
+                                <span class="record-id">#{{ row.id }}</span>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% elif available %}
+                <div class="empty">
+                    <span class="empty-icon" aria-hidden="true"><span class="file-icon"></span></span>
+                    <p>Пока нет записей</p>
+                    <a href="#new-record">Добавить первую</a>
+                </div>
+            {% else %}
+                <p class="empty">Список сейчас недоступен.</p>
+            {% endif %}
+        </section>
+
+        <section class="panel form-panel" id="new-record" aria-labelledby="form-heading">
+            <header class="panel-header">
+                <h2 id="form-heading">{{ page.form_heading }}</h2>
+            </header>
+            <form class="editor" method="post" action="{{ url_for('create_entry', collection=collection) }}" enctype="multipart/form-data">
+                {% if error %}<p class="notice notice--error" role="alert">{{ error }}</p>{% endif %}
+                <div class="field">
+                    <label for="title">{{ page.title_label }}</label>
+                    <input type="text" id="title" name="title" value="{{ title }}" maxlength="200" placeholder="{{ page.placeholder }}" required>
+                </div>
+                <div class="field">
+                    <label id="file-label" for="upload">{{ page.file_label }}</label>
+                    <div class="upload">
+                        <input type="file" id="upload" name="{{ page.field }}" aria-labelledby="file-label" aria-describedby="upload-hint" required>
+                        <span class="upload-icon" aria-hidden="true">↑</span>
+                        <span class="upload-name" data-filename>Выбрать файл</span>
+                        <span class="upload-hint" id="upload-hint">Общий размер запроса до 10 МиБ</span>
+                    </div>
+                </div>
+                <button class="primary" type="submit">{{ page.submit }} <span aria-hidden="true">→</span></button>
+            </form>
+        </section>
+    </div>
+{% endblock %}
+{% block script %}<script src="{{ url_for('static', filename='collection.js') }}" defer></script>{% endblock %}

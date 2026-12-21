@@ -38,6 +38,8 @@ jobs:
           test "$(docker wait "$checker")" = 0
           docker compose logs sensor-checker
           curl --fail --silent 'http://127.0.0.1:8081/energy?power_w=1000&hours=2'
+          html=$(curl --fail --silent -H 'Accept: text/html' 'http://127.0.0.1:8081/energy?power_w=1500&hours=3')
+          grep -q 'Лимит превышен' <<< "$html"
 
       - name: Verify festival stack
         run: |

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f3f5f0">
+    <title>{% block title %}{% endblock %} · Умный дом</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='home.css') }}">
+</head>
+<body>
+    <a class="skip" href="#main">К содержанию</a>
+    <header class="site-header">
+        <div class="topbar wrap">
+            <a class="brand" href="{{ url_for('home') }}"><span class="mark" aria-hidden="true">⌁</span>Умный дом</a>
+            <nav aria-label="Разделы умного дома">
+                <a href="{{ url_for('sensors') }}"{% if request.endpoint == 'sensors' %} aria-current="page"{% endif %}>Датчики</a>
+                <a href="{{ url_for('energy') }}"{% if request.endpoint == 'energy' %} aria-current="page"{% endif %}>Энергия</a>
+                <a href="{{ url_for('health') }}"{% if request.endpoint == 'health' %} aria-current="page"{% endif %}>Состояние</a>
+            </nav>
+        </div>
+    </header>
+    <main class="wrap main" id="main">
+        {% block main %}{% endblock %}
+    </main>
+</body>
+</html>

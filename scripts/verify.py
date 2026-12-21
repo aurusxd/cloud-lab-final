@@ -2,6 +2,7 @@ import json
 import subprocess
 import time
 from urllib.error import URLError
+from urllib.parse import parse_qs, urlsplit
 from urllib.request import Request, urlopen
 from uuid import uuid4
 
@@ -31,6 +32,16 @@ def check(condition, message):
         raise RuntimeError(message)
 
 
+def multipart(field, title, sample):
+    boundary = uuid4().hex
+    data = (
+        f'--{boundary}\r\nContent-Disposition: form-data; name="title"\r\n\r\n'
+        f'{title}\r\n--{boundary}\r\nContent-Disposition: form-data; name="{field}"; '
+        f'filename="sample-poster.txt"\r\nContent-Type: text/plain\r\n\r\n'
+    ).encode() + sample + f"\r\n--{boundary}--\r\n".encode()
+    return data, f"multipart/form-data; boundary={boundary}"
+
+
 def main():
     base = "http://" + compose("port", "nginx", "80")
     sample = b"cloud lab sample file\n"
@@ -51,20 +62,29 @@ def main():
         ("routes", "attachment", "Прогулка по набережной"),
         ("entries", "poster", "Фестиваль на площади"),
     ):
-        boundary = uuid4().hex
-        multipart = (
-            f'--{boundary}\r\nContent-Disposition: form-data; name="title"\r\n\r\n'
-            f'{title}\r\n--{boundary}\r\nContent-Disposition: form-data; name="{field}"; '
-            f'filename="sample-poster.txt"\r\nContent-Type: text/plain\r\n\r\n'
-        ).encode() + sample + f"\r\n--{boundary}--\r\n".encode()
+        data, content_type = multipart(field, title, sample)
         request = Request(
             base + "/" + collection,
-            data=multipart,
-            headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+            data=data,
+            headers={"Content-Type": content_type},
         )
         with urlopen(request, timeout=10) as response:
             check(response.status == 201, f"POST /{collection} должен вернуть 201")
             records[collection] = json.load(response)
+
+    form_title = "Заявка через форму"
+    data, content_type = multipart("poster", form_title, sample)
+    form = Request(base + "/entries", data=data, headers={"Content-Type": content_type, "Accept": "text/html"})
+    with urlopen(form, timeout=10) as response:
+        page = response.read().decode()
+        check(response.headers.get_content_type() == "text/html", "Форма должна открывать список заявок")
+        query = parse_qs(urlsplit(response.geturl()).query)
+        check("created" in query and form_title in page, "Новая заявка отсутствует в HTML-списке")
+    form_id = int(query["created"][0])
+    with urlopen(f"{base}/entries/{form_id}/file", timeout=10) as response:
+        check(response.read() == sample, "Загруженное через форму вложение отличается")
+        check(response.headers["Content-Disposition"].startswith("attachment;"), "Файл должен скачиваться")
+    print("HTML-форма — заявка создана, вложение скачивается", flush=True)
 
     def processed(collection, entry_id):
         rows = get("/" + collection)[collection]

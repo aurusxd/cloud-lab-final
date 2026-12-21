@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Потребление энергии{% endblock %}
+{% block main %}
+    <header class="hero">
+        <h1>Потребление энергии</h1>
+        <p>Оцените расход электричества за день для одного прибора.</p>
+    </header>
+    <div class="grid">
+        <section class="panel" aria-labelledby="calc">
+            <h2 id="calc">Калькулятор</h2>
+            <form method="get" action="{{ url_for('energy') }}">
+                {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+                <label for="power">Мощность, Вт</label>
+                <input type="number" id="power" name="power_w" min="0" step="any" value="{{ form.power_w }}" placeholder="1500" required>
+                <label for="hours">Время работы, ч</label>
+                <input type="number" id="hours" name="hours" min="0" max="24" step="any" value="{{ form.hours }}" placeholder="3" required>
+                <button type="submit">Рассчитать <span aria-hidden="true">→</span></button>
+            </form>
+        </section>
+        <section class="panel result" aria-labelledby="result">
+            <h2 id="result">Результат</h2>
+            {% if result is defined %}
+                <p class="reading">{{ "%g"|format(result)|replace('.', ',') }}<span> кВт·ч</span></p>
+                <p class="status {{ 'status--limit' if over_limit else '' }}">{{ 'Лимит превышен' if over_limit else 'В пределах лимита' }}</p>
+            {% else %}
+                <p class="quiet">Введите мощность и время работы прибора.</p>
+            {% endif %}
+            <div class="limit"><span>Дневной лимит</span><strong>{{ "%g"|format(limit)|replace('.', ',') }} кВт·ч</strong></div>
+        </section>
+    </div>
+{% endblock %}

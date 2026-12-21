@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Состояние сервиса{% endblock %}
+{% block main %}
+    <section class="hero hero--status">
+        <div><h1>Состояние сервиса</h1><p>Проверка PostgreSQL, MinIO и Redis.</p></div>
+    </section>
+    <section class="panel health-panel" aria-label="Результат проверки">
+        <span class="status {{ 'status--ready' if ready else 'status--pending' }}">{{ 'Доступен' if ready else 'Ограниченная доступность' }}</span>
+        <h2>{{ 'Все зависимости доступны' if ready else 'Одна или несколько зависимостей недоступны' }}</h2>
+        <a class="file-link" href="{{ url_for('health') }}">Проверить ещё раз</a>
+    </section>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Состояние сервиса{% endblock %}
+{% block main %}
+    <header class="hero"><h1>Состояние сервиса</h1><p>Телеметрия умного дома.</p></header>
+    <section class="panel" aria-label="Результат проверки">
+        <p class="status">Сервис доступен</p>
+        <dl class="details">
+            <div><dt>Сервис</dt><dd>{{ service }}</dd></div>
+            <div><dt>Среда</dt><dd>{{ environment }}</dd></div>
+        </dl>
+    </section>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Датчики{% endblock %}
+{% block main %}
+    <header class="hero">
+        <h1>Датчики дома</h1>
+        <p>Учебные показания температуры и влажности по комнатам.</p>
+    </header>
+    <div class="grid">
+        {% for sensor in sensors %}
+            <section class="panel sensor" aria-label="{{ room_names.get(sensor.room, sensor.room) }}">
+                <h2>{{ room_names.get(sensor.room, sensor.room) }}</h2>
+                <dl>
+                    <div class="metric">
+                        <dt>Температура</dt>
+                        <dd>{{ sensor.temp_c|string|replace('.', ',') }}<span> °C</span></dd>
+                    </div>
+                    <div class="metric">
+                        <dt>Влажность</dt>
+                        <dd>{{ sensor.humidity_pct }}<span> %</span></dd>
+                    </div>
+                </dl>
+                <meter aria-label="Влажность в комнате" min="0" max="100" value="{{ sensor.humidity_pct }}"></meter>
+            </section>
+        {% endfor %}
+    </div>
+{% endblock %}
