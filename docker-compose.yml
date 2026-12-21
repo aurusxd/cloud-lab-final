@@ -85,7 +85,9 @@ services:
 
   minio-init:
     <<: *app
-    build: ./app
+    build:
+      context: .
+      dockerfile: app/Dockerfile
     environment: *app-env
     command: ["python", "bootstrap.py"]
     depends_on:

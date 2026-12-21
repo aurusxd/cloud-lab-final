@@ -13,6 +13,7 @@ from services import BUCKET, DEPENDENCY_ERRORS, INSTANCE_ID, QUEUE, db, log, que
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
+app.config["SMART_HOME_PREFIX"] = "/smart-home"
 add_type("image/webp", ".webp")
 COLLECTIONS = {
     "entries": {
@@ -81,7 +82,7 @@ def collection_page(collection, *, error=None, title="", status=200):
 
 @app.get("/")
 def home():
-    return redirect(url_for("list_entries", collection="entries"))
+    return render_template("home.html", collections=COLLECTIONS, instance=INSTANCE_ID)
 
 
 @app.after_request

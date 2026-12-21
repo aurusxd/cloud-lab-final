@@ -4,6 +4,8 @@
 
 Для локального запуска нужны Docker с Compose v2 и Python 3 для сценария проверки. Команды ниже предназначены для PowerShell.
 
+Запустите итоговый стек из корня репозитория и откройте [главную страницу](http://127.0.0.1:8080/). С неё доступны заявки, фильмы, маршруты, датчики, калькулятор энергии и материалы для защиты. В итоговом стеке «Умный дом» доступен по пути `/smart-home/` на том же адресе.
+
 ## Часть 1. Телеметрия и энергопотребление
 
 ```powershell
@@ -82,7 +84,7 @@ Nginx принимает запросы на порту 8080. PostgreSQL, Redis 
 Понадобятся [kind](https://kind.sigs.k8s.io/docs/user/quick-start/) и `kubectl`. Соберите образы и загрузите их в отдельный кластер.
 
 ```powershell
-docker build --provenance=false -t festival-api:ci ./app
+docker build --provenance=false -f app/Dockerfile -t festival-api:ci .
 docker build --provenance=false -t festival-minio:local ./minio
 kind create cluster --name cloud-lab-final
 kind load docker-image festival-api:ci festival-minio:local --name cloud-lab-final
@@ -96,6 +98,6 @@ kubectl --context kind-cloud-lab-final -n festival get deployment,pods,svc,pvc
 kubectl --context kind-cloud-lab-final -n festival port-forward svc/festival-api-svc 8082:80
 ```
 
-Во втором терминале проверьте `curl.exe --fail http://127.0.0.1:8082/health`.
+Во втором терминале проверьте `curl.exe --fail http://127.0.0.1:8082/health` и откройте [главную страницу через Kubernetes](http://127.0.0.1:8082/).
 
 Deployment задаёт две реплики из одного шаблона, восстанавливает удалённые Pod и обновляет их при изменении шаблона. Service `festival-api-svc` даёт единый адрес на порту 80 и направляет трафик только в Pod, прошедшие readiness-проверку. Увеличение `replicas` добавляет Pod без ручного создания сервисов или изменения адреса клиентов. PostgreSQL, MinIO и Redis получают отдельные PVC.

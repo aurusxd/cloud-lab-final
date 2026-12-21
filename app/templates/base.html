@@ -13,6 +13,7 @@
         <div class="topbar wrap">
             <a class="brand" href="{{ url_for('home') }}"><span class="brand-mark" aria-hidden="true"></span>Фестиваль</a>
             <nav class="tabs" aria-label="Разделы фестиваля">
+                <a href="{{ url_for('home') }}"{% if request.endpoint == 'home' %} aria-current="page"{% endif %}>Главная</a>
                 {% for key, item in collections.items() %}
                     <a href="{{ url_for('list_entries', collection=key) }}"{% if key == collection %} aria-current="page"{% endif %}>{{ item.name }}</a>
                 {% endfor %}

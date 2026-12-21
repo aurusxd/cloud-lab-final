@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Облачный практикум{% endblock %}
+{% block main %}
+    <section class="hero hero--entries project-hero" aria-labelledby="heading">
+        <div>
+            <h1 id="heading">Облачный практикум</h1>
+            <p>Афиша и заявки фестиваля, телеметрия умного дома и материалы для защиты.</p>
+        </div>
+        <a class="hero-action" href="#sections"><span aria-hidden="true">↓</span> Разделы проекта</a>
+    </section>
+
+    <div class="project-grid" id="sections">
+        <section class="panel project-panel" aria-labelledby="festival-group">
+            <header class="panel-header"><h2 id="festival-group">Фестиваль</h2></header>
+            <ul class="project-links">
+                <li><a href="{{ url_for('list_entries', collection='entries') }}">
+                    <span><strong>Заявки фестиваля</strong><small>Загрузить афишу и проверить статус заявки</small></span><span class="link-arrow" aria-hidden="true">→</span>
+                </a></li>
+                <li><a href="{{ url_for('list_entries', collection='films') }}">
+                    <span><strong>Программа показов</strong><small>Добавить фильм и посмотреть афиши</small></span><span class="link-arrow" aria-hidden="true">→</span>
+                </a></li>
+                <li><a href="{{ url_for('list_entries', collection='routes') }}">
+                    <span><strong>Городские маршруты</strong><small>Открыть каталог и скачать вложения</small></span><span class="link-arrow" aria-hidden="true">→</span>
+                </a></li>
+            </ul>
+        </section>
+
+        <section class="panel project-panel" aria-labelledby="smart-home-group">
+            <header class="panel-header"><h2 id="smart-home-group">Умный дом</h2></header>
+            <ul class="project-links">
+                <li><a href="{{ config.SMART_HOME_PREFIX }}/sensors">
+                    <span><strong>Датчики</strong><small>Температура и влажность по комнатам</small></span><span class="link-arrow" aria-hidden="true">→</span>
+                </a></li>
+                <li><a href="{{ config.SMART_HOME_PREFIX }}/energy">
+                    <span><strong>Калькулятор энергии</strong><small>Рассчитать расход по мощности и времени работы</small></span><span class="link-arrow" aria-hidden="true">→</span>
+                </a></li>
+            </ul>
+        </section>
+    </div>
+
+    <section class="panel defense-panel" aria-labelledby="defense-group">
+        <header class="panel-header"><h2 id="defense-group">Проверки и защита</h2></header>
+        <ul class="defense-links">
+            <li><a href="{{ url_for('health') }}">Состояние фестиваля <span aria-hidden="true">→</span></a></li>
+            <li><a href="{{ config.SMART_HOME_PREFIX }}/health">Состояние умного дома <span aria-hidden="true">→</span></a></li>
+            <li><a href="https://github.com/aurusxd/cloud-lab-final/actions/workflows/ci.yml">GitHub Actions <span aria-hidden="true">↗</span></a></li>
+            <li><a href="https://github.com/aurusxd/cloud-lab-final/blob/main/README.md#сценарий-защиты">Сценарий защиты <span aria-hidden="true">↗</span></a></li>
+            <li><a href="https://github.com/aurusxd/cloud-lab-final/blob/main/README.md#часть-3-локальный-kubernetes">Запуск в Kubernetes <span aria-hidden="true">↗</span></a></li>
+        </ul>
+    </section>
+{% endblock %}

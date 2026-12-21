@@ -27,7 +27,7 @@ jobs:
         run: |
           docker build --check ./part-1/app
           docker build -t telemetry-app:w1 ./part-1/app
-          docker build -t festival-api:ci ./app
+          docker build -f app/Dockerfile -t festival-api:ci .
 
       - name: Verify telemetry and energy service
         working-directory: part-1

@@ -17,6 +17,7 @@
                 <a href="{{ url_for('energy') }}"{% if request.endpoint == 'energy' %} aria-current="page"{% endif %}>Энергия</a>
                 <a href="{{ url_for('health') }}"{% if request.endpoint == 'health' %} aria-current="page"{% endif %}>Состояние</a>
             </nav>
+            {% if request.script_root %}<a class="project-link" href="/">← Весь проект</a>{% endif %}
         </div>
     </header>
     <main class="wrap main" id="main">

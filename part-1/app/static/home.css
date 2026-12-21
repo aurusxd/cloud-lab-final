@@ -23,6 +23,8 @@ nav { align-self: stretch; display: flex; gap: 25px; }
 nav a { display: grid; place-items: center; border-bottom: 2px solid transparent; margin-bottom: -1px; color: var(--muted); font-weight: 600; font-size: 14px; text-decoration: none; }
 nav a:hover, nav a[aria-current] { color: var(--deep); }
 nav a[aria-current] { border-color: var(--deep); }
+.project-link { margin-left: auto; font-size: 13px; color: var(--muted); text-decoration: none; white-space: nowrap; }
+.project-link:hover { text-decoration: underline; }
 .main { padding-block: 34px 46px; }
 .hero { position: relative; isolation: isolate; overflow: hidden; border-radius: 20px; padding: 40px; margin-bottom: 24px; color: #fffdf2; background: linear-gradient(115deg, #163d34, #205d49 66%, #4f865e); }
 .hero::after { content: ""; z-index: -1; position: absolute; width: 38%; aspect-ratio: 1; right: 0; top: -50%; border-radius: 50%; background: repeating-radial-gradient(circle, transparent 0 20px, #d6efb846 21px 22px, transparent 23px 34px); }
@@ -54,12 +56,16 @@ meter::-webkit-meter-optimum-value { background: #599570; border-radius: 10px; }
 meter::-moz-meter-bar { background: #599570; border-radius: 10px; }
 @media (max-width: 700px) {
     .wrap { width: calc(100% - 34px); }
+    .topbar { gap: 23px; }
     .grid { grid-template-columns: minmax(0, 1fr); gap: 15px; }
     .hero { padding: 28px 22px; margin-bottom: 16px; }
 }
+@media (max-width: 580px) {
+    .topbar { display: grid; grid-template-columns: 1fr auto; padding-top: 12px; gap: 0 10px; }
+    nav { grid-row: 2; grid-column: span 2; min-height: 45px; gap: 21px; }
+    .project-link { grid-row: 1; grid-column: 2; }
+}
 @media (max-width: 490px) {
-    .topbar { align-items: flex-start; flex-direction: column; padding-top: 12px; gap: 0; }
-    nav { min-height: 45px; gap: 21px; }
     .main { padding-block: 18px 32px; }
     .panel { padding: 18px; }
 }

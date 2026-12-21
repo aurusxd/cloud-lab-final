@@ -42,6 +42,28 @@ def multipart(field, title, sample):
     return data, f"multipart/form-data; boundary={boundary}"
 
 
+def verify_home(base):
+    headers = {"Accept": "text/html"}
+
+    def page(path):
+        with urlopen(Request(base + path, headers=headers), timeout=8) as response:
+            check(response.headers.get_content_type() == "text/html", f"{path} должен возвращать HTML")
+            return response.read().decode()
+
+    home = page("/")
+    paths = (
+        "/entries", "/films", "/routes", "/health",
+        "/smart-home/sensors", "/smart-home/energy", "/smart-home/health",
+    )
+    for path in paths:
+        check(f'href="{path}"' in home, f"На главной нет ссылки на {path}")
+        page(path)
+    energy = page("/smart-home/energy?power_w=1500&hours=3")
+    check('action="/smart-home/energy"' in energy and "4,5" in energy,
+          "Форма энергии должна работать через общий адрес")
+    print("Главная страница — все локальные разделы открываются с одного адреса", flush=True)
+
+
 def main():
     base = "http://" + compose("port", "nginx", "80")
     sample = b"cloud lab sample file\n"
@@ -51,8 +73,13 @@ def main():
             return json.load(response)
 
     wait_for(lambda: get("/health"), "готовность API")
-    replicas = [get("/health")["instance"] for _ in range(6)]
-    check(set(replicas) == {"api-1", "api-2"}, f"Ожидались две реплики, получено {replicas}")
+    verify_home(base)
+
+    def both_replicas():
+        instances = [get("/health")["instance"] for _ in range(6)]
+        return instances if set(instances) == {"api-1", "api-2"} else None
+
+    replicas = wait_for(both_replicas, "доступность обеих реплик через Nginx")
     check(all(a != b for a, b in zip(replicas, replicas[1:])), f"Нет чередования: {replicas}")
     print("Ответы через Nginx — " + ", ".join(replicas), flush=True)
 
